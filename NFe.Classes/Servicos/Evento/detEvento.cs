@@ -481,5 +481,39 @@ namespace NFe.Classes.Servicos.Evento
         }
 
         #endregion
+
+        #region Atualização da Data de Previsão de Entrega (112150)
+
+        /// <summary>
+        /// P23 - Data prevista para a entrega do bem (AAAA-MM-DD).
+        /// </summary>
+        [XmlIgnore]
+        public DateTime? dPrevEntrega { get; set; }
+
+        /// <summary>
+        /// Proxy para dPrevEntrega no formato AAAA-MM-DD
+        /// </summary>
+        [XmlElement(ElementName = "dPrevEntrega")]
+        public string ProxydPrevEntrega
+        {
+            get
+            {
+                if (dPrevEntrega == null)
+                    return null;
+                return dPrevEntrega.ParaDataString();
+            }
+            set { dPrevEntrega = DateTime.Parse(value); }
+        }
+
+        #endregion
+
+        #region Vinculação de Pagamento (110300)
+
+        /// <summary>
+        /// P23 - Informações da transação de pagamento vinculada à NF-e.
+        /// </summary>
+        public gPgtoEvento gPgto { get; set; }
+
+        #endregion
     }
 }

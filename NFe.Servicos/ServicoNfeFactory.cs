@@ -244,6 +244,7 @@ namespace NFe.Servicos
                 case ServicoNFe.RecepcaoEventoPagamentoIntegralNFe:
                 case ServicoNFe.RecepcaoEventoImportacaoAlcZfmNFe:
                 case ServicoNFe.RecepcaoEventoFornecimentoNaoRealizadoNFe:
+                case ServicoNFe.RecepcaoEventoAtualizacaoDataPrevisaoEntregaNFe:
                 case ServicoNFe.RecepcaoEventoApropriacaoCredPresumidoNFe:
                 case ServicoNFe.RecepcaoEventoPerecimentoTransporteAdquirenteNFe:
                 case ServicoNFe.RecepcaoEventoAceiteDebitoNotaCreditoNFe:
@@ -258,6 +259,7 @@ namespace NFe.Servicos
 
                 case ServicoNFe.RecepcaoEventoConciliacaoFinanceiraNFe:
                 case ServicoNFe.RecepcaoEventoCancConciliacaoFinanceiraNFe:
+                case ServicoNFe.RecepcaoEventoVinculacaoPagamentoNFe:
                     return new RecepcaoEvento4SVCAN(url, certificado, cfg.TimeOut);
 
                 case ServicoNFe.RecepcaoEventoManifestacaoDestinatario:

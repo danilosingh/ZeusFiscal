@@ -195,7 +195,17 @@ namespace NFe.Classes.Servicos.Tipos
         /// <summary>
         ///     serviço destinado à recepção de mensagem do Evento de Manifestação do Fisco sobre Pedido de Transferência de Crédito de CBS em Operação de Sucessão
         /// </summary>
-        RecepcaoEventoManifestacaoFiscoTransfCredCBSNFe
+        RecepcaoEventoManifestacaoFiscoTransfCredCBSNFe,
+
+        /// <summary>
+        ///     serviço destinado à recepção de mensagem do Evento de Atualização da Data de Previsão de Entrega (NT 2025.002)
+        /// </summary>
+        RecepcaoEventoAtualizacaoDataPrevisaoEntregaNFe,
+
+        /// <summary>
+        ///     serviço destinado à recepção de mensagem do Evento de Vinculação de Pagamento (NT 2026.006)
+        /// </summary>
+        RecepcaoEventoVinculacaoPagamentoNFe
     }
 
     /// <summary>
@@ -333,6 +343,13 @@ namespace NFe.Classes.Servicos.Tipos
         [Description("Cancelamento Conciliação Financeira")]
         [XmlEnum("110751")]
         TeNfeCancConciliacaoFinanceiraNFe = 110751,
+
+        /// <summary>
+        /// 110300 - Vinculação de Pagamento (NT 2026.006)
+        /// </summary>
+        [Description("Vinculação Pagamento")]
+        [XmlEnum("110300")]
+        TeNfeVinculacaoPagamento = 110300,
 
         /// <summary>
         /// 112130 - Perecimento, perda, roubo ou furto durante o transporte contratado pelo fornecedor (Extravio de Transporte)

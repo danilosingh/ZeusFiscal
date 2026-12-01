@@ -393,7 +393,9 @@ namespace NFe.Servicos
                 ServicoNFe.RecepcaoEventoManifestacaoTransfCredIBSNFe,
                 ServicoNFe.RecepcaoEventoManifestacaoTransfCredCBSNFe,
                 ServicoNFe.RecepcaoEventoManifestacaoFiscoTransfCredIBSNFe,
-                ServicoNFe.RecepcaoEventoManifestacaoFiscoTransfCredCBSNFe
+                ServicoNFe.RecepcaoEventoManifestacaoFiscoTransfCredCBSNFe,
+                ServicoNFe.RecepcaoEventoAtualizacaoDataPrevisaoEntregaNFe,
+                ServicoNFe.RecepcaoEventoVinculacaoPagamentoNFe
             };
             if (
                 !listaEventos.Contains(servicoEvento))
@@ -1596,6 +1598,124 @@ namespace NFe.Servicos
         public RetornoRecepcaoEvento RecepcaoEventoFornecimentoNaoRealizado(int idlote, List<evento> eventos, bool assinar = false)
         {
             var retorno = RecepcaoEvento(idlote, eventos, ServicoNFe.RecepcaoEventoFornecimentoNaoRealizadoNFe, _cFgServico.VersaoRecepcaoEventoRTC, assinar);
+            return retorno;
+        }
+
+        /// <summary>
+        /// Recepção do Evento de Atualização da Data de Previsão de Entrega (112150 - NT 2025.002)
+        /// </summary>
+        /// <param name="idlote">Nº do lote</param>
+        /// <param name="sequenciaEvento">Sequencial do evento para o mesmo tipo de evento</param>
+        /// <param name="cpfcnpj">CPF/CNPJ do autor do evento</param>
+        /// <param name="chaveNFe">Chave de acesso da NF-e</param>
+        /// <param name="dPrevEntrega">Data prevista para a entrega do bem</param>
+        /// <param name="ufAutor">Código da UF do autor do evento</param>
+        /// <param name="versaoAplicativo">Versão do aplicativo do autor do evento</param>
+        /// <param name="dhEvento">Data e hora do evento</param>
+        /// <returns>Retorna um objeto da classe RetornoRecepcaoEvento com o retorno do serviço RecepcaoEvento</returns>
+        public RetornoRecepcaoEvento RecepcaoEventoAtualizacaoDataPrevisaoEntrega(int idlote,
+            int sequenciaEvento, string cpfcnpj, string chaveNFe, DateTime dPrevEntrega,
+            Estado? ufAutor = null, string versaoAplicativo = null, DateTimeOffset? dhEvento = null)
+        {
+            var versaoServico =
+                ServicoNFe.RecepcaoEventoAtualizacaoDataPrevisaoEntregaNFe.VersaoServicoParaString(
+                    _cFgServico.VersaoRecepcaoEventoRTC);
+
+            var detEvento = new detEvento
+            {
+                versao = versaoServico,
+                descEvento = NFeTipoEvento.TeNfeAtualizacaoDataPrevisaoEntregaNFe.Descricao(),
+                cOrgaoAutor = ufAutor ?? _cFgServico.cUF,
+                tpAutor = TipoAutor.taEmpresaEmitente,
+                verAplic = versaoAplicativo ?? "1.0",
+                dPrevEntrega = dPrevEntrega.Date
+            };
+
+            var infEvento = new infEventoEnv
+            {
+                cOrgao = Estado.SVRS,
+                tpAmb = _cFgServico.tpAmb,
+                chNFe = chaveNFe,
+                dhEvento = dhEvento ?? DateTime.Now,
+                tpEvento = NFeTipoEvento.TeNfeAtualizacaoDataPrevisaoEntregaNFe,
+                nSeqEvento = sequenciaEvento,
+                verEvento = versaoServico,
+                detEvento = detEvento
+            };
+
+            if (cpfcnpj.Length == 11)
+                infEvento.CPF = cpfcnpj;
+            else
+                infEvento.CNPJ = cpfcnpj;
+
+            var evento = new evento { versao = versaoServico, infEvento = infEvento };
+
+            var retorno = RecepcaoEvento(idlote, new List<evento> { evento }, ServicoNFe.RecepcaoEventoAtualizacaoDataPrevisaoEntregaNFe, _cFgServico.VersaoRecepcaoEventoRTC, true);
+            return retorno;
+        }
+
+        /// <summary>
+        /// Recepção do Evento de Vinculação de Pagamento (110300 - NT 2026.006)
+        /// </summary>
+        /// <param name="idlote">Nº do lote</param>
+        /// <param name="sequenciaEvento">Sequencial do evento para o mesmo tipo de evento</param>
+        /// <param name="cpfcnpj">CPF/CNPJ do autor do evento</param>
+        /// <param name="chaveNFe">Chave de acesso da NF-e/NFC-e</param>
+        /// <param name="nProt">Protocolo de autorização da nota</param>
+        /// <param name="idTransacao">Identificador da transação de pagamento</param>
+        /// <param name="tpMeioPgto">Meio de pagamento (2 dígitos)</param>
+        /// <param name="cnpjReceb">CNPJ do recebedor do pagamento</param>
+        /// <param name="cnpjBasePsp">CNPJ base da instituição de pagamento</param>
+        /// <param name="ufAutor">Código da UF do autor do evento</param>
+        /// <param name="versaoAplicativo">Versão do aplicativo do autor do evento</param>
+        /// <param name="dhEvento">Data e hora do evento</param>
+        /// <returns>Retorna um objeto da classe RetornoRecepcaoEvento com o retorno do serviço RecepcaoEvento</returns>
+        public RetornoRecepcaoEvento RecepcaoEventoVinculacaoPagamento(int idlote,
+            int sequenciaEvento, string cpfcnpj, string chaveNFe, string nProt,
+            string idTransacao, string tpMeioPgto, string cnpjReceb, string cnpjBasePsp,
+            Estado? ufAutor = null, string versaoAplicativo = null, DateTimeOffset? dhEvento = null)
+        {
+            var versaoServico =
+                ServicoNFe.RecepcaoEventoVinculacaoPagamentoNFe.VersaoServicoParaString(
+                    _cFgServico.VersaoRecepcaoEventoConciliacaoFinanceira);
+
+            var detEvento = new detEvento
+            {
+                versao = versaoServico,
+                descEvento = NFeTipoEvento.TeNfeVinculacaoPagamento.Descricao(),
+                cOrgaoAutor = ufAutor ?? _cFgServico.cUF,
+                tpAutor = TipoAutor.taEmpresaEmitente,
+                verAplic = versaoAplicativo ?? "1.0",
+                nProt = nProt,
+                gPgto = new gPgtoEvento
+                {
+                    idTransacao = idTransacao,
+                    tpMeioPgto = tpMeioPgto,
+                    CNPJReceb = cnpjReceb,
+                    CNPJBasePSP = cnpjBasePsp
+                }
+            };
+
+            var infEvento = new infEventoEnv
+            {
+                cOrgao = (_cFgServico.ModeloDocumento == ModeloDocumento.NFCe ? _cFgServico.cUF : Estado.SVRS),
+                tpAmb = _cFgServico.tpAmb,
+                chNFe = chaveNFe,
+                dhEvento = dhEvento ?? DateTime.Now,
+                tpEvento = NFeTipoEvento.TeNfeVinculacaoPagamento,
+                nSeqEvento = sequenciaEvento,
+                verEvento = versaoServico,
+                detEvento = detEvento
+            };
+
+            if (cpfcnpj.Length == 11)
+                infEvento.CPF = cpfcnpj;
+            else
+                infEvento.CNPJ = cpfcnpj;
+
+            var evento = new evento { versao = versaoServico, infEvento = infEvento };
+
+            var retorno = RecepcaoEvento(idlote, new List<evento> { evento }, ServicoNFe.RecepcaoEventoVinculacaoPagamentoNFe, _cFgServico.VersaoRecepcaoEventoConciliacaoFinanceira, true);
             return retorno;
         }
 
