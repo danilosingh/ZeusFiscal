@@ -72,6 +72,7 @@ namespace NFe.Utils.Evento
             NFeTipoEvento.TeNfePagamentoIntegralNFe,
             NFeTipoEvento.TeNfeImportacaoAlcZfmNFe,
             NFeTipoEvento.TeNfeFornecimentoNaoRealizadoNFe,
+            NFeTipoEvento.TeNfeAtualizacaoDataPrevisaoEntregaNFe,
             NFeTipoEvento.TeNfeApropriacaoCredPresumidoNFe,
             NFeTipoEvento.TeNfeAceiteDebitoNotaCreditoNFe,
             NFeTipoEvento.TeNfeImobilizacaoItemNFe,
